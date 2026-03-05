@@ -78,15 +78,7 @@ export default function RegistrationPage() {
             if (!selectedChapter) toast.error("Please select chapter ");
 
             const res = await axios.post("https://app.oxygenmastermind.com/v1/auth/register", { ...formData, chapter: selectedChapter });
-            toast.success(`🎉 User verification succeeded!
-
-Your registration has been approved by the Master Mind admin team.
-
-🔐 A temporary password has been sent to your registered email address.
-
-You can now log in using that password.
-
-✨ For your security, you can reset your password anytime after logging in.`);
+            toast.success(`🎉 User verification succeeded!`);
             navigate("/thankyou");
         } catch (error: any) {
             toast.error(error?.response?.data.message);
@@ -154,9 +146,9 @@ You can now log in using that password.
                     </button>
                 </form>
 
-                <div className="login-link">
+                {/* <div className="login-link">
                     Already have an account? <a href="/login">Login</a>
-                </div>
+                </div> */}
             </div>
         </div>
     );
