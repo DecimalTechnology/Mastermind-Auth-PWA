@@ -1,121 +1,257 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
 body {
     margin: 0;
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(to right, #4b164c, #8e2de2);
-    color: #333;
-}
-
-.registration-page {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 10% 20%, rgba(145, 48, 141, 0.15) 0%, transparent 40%), 
+                radial-gradient(circle at 90% 80%, rgba(78, 45, 226, 0.15) 0%, transparent 40%), 
+                linear-gradient(135deg, #1c061d 0%, #350f36 50%, #5d1a5e 100%);
+    color: #f3e8f4;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    padding: 20px;
+    -webkit-font-smoothing: antialiased;
 }
 
-.registration-container {
-    background-color: #fff;
-    border-radius: 12px;
-    max-width: 400px;
+/* Background overlay decorations for high-end glowing look */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(145, 48, 141, 0.05) 0%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.registration-page {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: 100%;
-    padding: 30px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    min-height: 100vh;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    z-index: 1;
+}
+
+/* Premium Glassmorphism Card */
+.registration-container {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 24px;
+    max-width: 420px;
+    width: 100%;
+    padding: 40px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), 
+                0 4px 12px rgba(145, 48, 141, 0.1);
+    box-sizing: border-box;
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.registration-container p {
+    color: #534554;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .registration-header {
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 30px;
 }
 
 .registration-header img.logo {
-    width: 60px;
-    margin-bottom: 10px;
+    width: 68px;
+    height: auto;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 4px 10px rgba(75, 22, 76, 0.15));
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.registration-header img.logo:hover {
+    transform: scale(1.12) rotate(8deg);
 }
 
 .registration-header h1 {
-    color: #4b164c;
-    margin: 0;
-    font-size: 26px;
+    color: #2b0b2c;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    font-size: 28px;
+    letter-spacing: -0.5px;
 }
 
 .registration-header p {
-    color: #666;
+    color: #6a5a6b;
     font-size: 14px;
+    margin: 0;
+    font-weight: 400;
 }
 
 .registration-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
 }
 
+/* Stylish input fields */
 .registration-form input,
 .registration-form select {
-    padding: 10px 14px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    font-size: 14px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(75, 22, 76, 0.12);
+    background-color: rgba(75, 22, 76, 0.015);
+    color: #2b0b2c;
+    font-size: 15px;
+    font-family: inherit;
     outline: none;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+}
+
+.registration-form input::placeholder {
+    color: #a496a5;
+    font-weight: 400;
+}
+
+.registration-form input:hover,
+.registration-form select:hover {
+    border-color: rgba(145, 48, 141, 0.4);
+    background-color: rgba(145, 48, 141, 0.01);
 }
 
 .registration-form input:focus,
 .registration-form select:focus {
-    border-color: #4b164c;
-    box-shadow: 0 0 0 2px rgba(75, 22, 76, 0.2);
+    border-color: #91308d;
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(145, 48, 141, 0.12);
 }
 
+.registration-form input:disabled {
+    background-color: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.08);
+    color: #8c828d;
+    cursor: not-allowed;
+}
+
+/* Premium Gradient Button */
 .register-btn {
-    background-color: #4b164c;
+    position: relative;
+    background: linear-gradient(135deg, #91308d 0%, #6e1f6b 100%);
     color: #fff;
-    padding: 12px 0;
+    padding: 14px 0;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     font-size: 16px;
     font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
-    transition: background-color 0.3s ease;
+    box-shadow: 0 4px 15px rgba(145, 48, 141, 0.35);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(0);
 }
 
 .register-btn:hover {
-    background-color: #3a113a;
+    background: linear-gradient(135deg, #a43ca0 0%, #7d297a 100%);
+    box-shadow: 0 8px 25px rgba(145, 48, 141, 0.45);
+    transform: translateY(-2px);
+}
+
+.register-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 4px 10px rgba(145, 48, 141, 0.25);
+}
+
+.register-btn:disabled {
+    background: #8c738c !important;
+    box-shadow: none;
+    color: transparent !important;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.register-btn:disabled::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    top: 50%;
+    left: 50%;
+    margin-top: -11px;
+    margin-left: -11px;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spinner 0.6s linear infinite;
+}
+
+@keyframes spinner {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .login-link {
-    margin-top: 15px;
+    margin-top: 20px;
     text-align: center;
     font-size: 14px;
+    color: #6a5a6b;
 }
 
 .login-link a {
-    color: #4b164c;
+    color: #91308d;
     text-decoration: none;
     font-weight: 600;
+    transition: color 0.2s ease;
 }
 
 .login-link a:hover {
+    color: #b043ac;
     text-decoration: underline;
 }
 
-
+/* Beautiful OTP Fields styling */
 .otp-box-container {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 20px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 24px 0;
 }
 
 .otp-box {
-  width: 20px;
-  height: 20px;
-  text-align: center;
-  font-size: 22px;
-  border: 2px solid #ccc;
-  border-radius: 10px;
-  outline: none;
-  transition: border-color 0.3s ease;
+    width: 48px;
+    height: 48px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    border: 1.5px solid rgba(75, 22, 76, 0.12) !important;
+    background-color: rgba(75, 22, 76, 0.015) !important;
+    border-radius: 12px !important;
+    outline: none;
+    color: #2b0b2c;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    box-sizing: border-box;
+}
+
+.otp-box:hover {
+    border-color: rgba(145, 48, 141, 0.4) !important;
 }
 
 .otp-box:focus {
-  border-color: #4B164C;
-  box-shadow: 0 0 5px rgba(75, 22, 76, 0.4);
+    border-color: #91308d !important;
+    background-color: #fff !important;
+    box-shadow: 0 0 0 4px rgba(145, 48, 141, 0.15) !important;
 }
