@@ -20,8 +20,9 @@ export default function EnterOtpPage() {
             setEmail(savedEmail);
         } else {
             toast.error("Email not found. Please restart the process.");
+            navigate("/");
         }
-    }, []);
+    }, [navigate]);
 
     const handleChange = (index: number, value: string) => {
         if (!/^\d*$/.test(value)) return; // Allow only numbers
@@ -70,6 +71,7 @@ export default function EnterOtpPage() {
 
             if (res?.data?.success) {
                 toast.success("OTP verified successfully!");
+                sessionStorage.setItem("emailVerified", "true");
                 navigate("/register");
             }
         } catch (error: any) {

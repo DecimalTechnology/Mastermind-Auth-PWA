@@ -22,16 +22,24 @@ export default function RegistrationPage() {
     const [selectedRegion, setSelectedRegion] = useState("");
     const [selectedLocals, setSelectedLocals] = useState("");
     const [selectedChapter, setSelectedChapter] = useState("");
-
+    const [isRegistering, setIsRegistering] = useState(false);
     const navigate = useNavigate();
 
     // Load Nations
     useEffect(() => {
+        const isVerified = sessionStorage.getItem("emailVerified");
+        const email = localStorage.getItem("email");
+        if (!isVerified || !email) {
+            toast.error("Please verify your email first.");
+            navigate("/");
+            return;
+        }
+
         (async () => {
             try {
                 setFormData((prev) => ({
                     ...prev,
-                    email: localStorage.getItem("email") || "",
+                    email: email,
                 }));
 
                 const res = await baseUrl.get("/v1/auth/nations");
@@ -40,7 +48,7 @@ export default function RegistrationPage() {
                 toast.error(error?.message);
             }
         })();
-    }, []);
+    }, [navigate]);
 
     // Load Regions
     useEffect(() => {
@@ -92,6 +100,7 @@ export default function RegistrationPage() {
     };
 
     const handleSubmit = async () => {
+        if (isRegistering) return;
         try {
             let error = false;
 
@@ -131,12 +140,18 @@ export default function RegistrationPage() {
 
             if (error) return;
 
+            setIsRegistering(true);
             await BaseUrl.post("/v1/auth/register", { ...formData, chapter: selectedChapter });
+
+            sessionStorage.removeItem("emailVerified");
+            localStorage.removeItem("email");
 
             toast.success("🎉 User verification succeeded!");
             navigate("/thankyou");
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Something went wrong");
+        } finally {
+            setIsRegistering(false);
         }
     };
 
@@ -238,8 +253,8 @@ export default function RegistrationPage() {
                         </select>
                     )}
 
-                    <button type="button" className="register-btn" onClick={handleSubmit}>
-                        Register Now
+                    <button type="button" className="register-btn" onClick={handleSubmit} disabled={isRegistering}>
+                        {isRegistering ? "Registering..." : "Register Now"}
                     </button>
                 </form>
             </div>
