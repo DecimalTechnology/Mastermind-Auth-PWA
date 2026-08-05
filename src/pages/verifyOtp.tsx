@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import "../App.css";
 import toast from "react-hot-toast";
-import axios from "axios";
+import { BaseUrl } from "../api/baseUrl";
 import { useNavigate } from "react-router-dom";
 
 export default function EnterOtpPage() {
@@ -63,7 +63,7 @@ export default function EnterOtpPage() {
 
             setIsVerifying(true);
 
-            const res = await axios.post("https://app.oxygenmastermind.com/v1/auth/verify-otp", {
+            const res = await BaseUrl.post("/v1/auth/verify-otp", {
                 email,
                 otp: finalOtp,
             });

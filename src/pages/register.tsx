@@ -1,87 +1,142 @@
 import { useEffect, useState } from "react";
 import "../App.css";
 import toast from "react-hot-toast";
-import axios from "axios";
+import { BaseUrl } from "../api/baseUrl";
 import { useNavigate } from "react-router-dom";
 
-const baseUrl = axios.create({ baseURL: "https://app.oxygenmastermind.com" });
+const baseUrl = BaseUrl;
 
 export default function RegistrationPage() {
-    const [formData, setFormData] = useState({ name: "", email: "", phonenumber: "" });
-    const [nations, setNations] = useState([]);
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        phonenumber: "+971",
+    });
+
+    const [nations, setNations] = useState<any[]>([]);
+    const [regions, setRegions] = useState<any[]>([]);
+    const [locals, setLocals] = useState<any[]>([]);
+    const [chapters, setChapters] = useState<any[]>([]);
+
     const [selectedNation, setSelectedNation] = useState("");
-    const [regions, setRegions] = useState([]);
     const [selectedRegion, setSelectedRegion] = useState("");
-    const [locals, setLocals] = useState([]);
     const [selectedLocals, setSelectedLocals] = useState("");
-    const [chapters, setChapters] = useState([]);
     const [selectedChapter, setSelectedChapter] = useState("");
+
     const navigate = useNavigate();
 
+    // Load Nations
     useEffect(() => {
         (async () => {
             try {
-                setFormData({ ...formData, email: localStorage?.getItem("email") || "" });
+                setFormData((prev) => ({
+                    ...prev,
+                    email: localStorage.getItem("email") || "",
+                }));
+
                 const res = await baseUrl.get("/v1/auth/nations");
-                setNations(res?.data?.data);
+                setNations(res?.data?.data || []);
             } catch (error: any) {
-                toast.error(error?.message as string);
+                toast.error(error?.message);
             }
         })();
     }, []);
 
+    // Load Regions
     useEffect(() => {
         if (!selectedNation) return;
+
         (async () => {
             try {
                 const res = await baseUrl.get(`/v1/auth/regions?nationId=${selectedNation}`);
-                setRegions(res?.data?.data);
+                setRegions(res?.data?.data || []);
             } catch (error: any) {
-                toast.error(error?.message as string);
+                toast.error(error?.message);
             }
         })();
     }, [selectedNation]);
 
+    // Load Locals
     useEffect(() => {
         if (!selectedRegion) return;
+
         (async () => {
             try {
                 const res = await baseUrl.get(`/v1/auth/locals?regionId=${selectedRegion}`);
-                setLocals(res?.data?.data);
+                setLocals(res?.data?.data || []);
             } catch (error: any) {
-                toast.error(error?.message as string);
+                toast.error(error?.message);
             }
         })();
     }, [selectedRegion]);
 
+    // Load Chapters
     useEffect(() => {
         if (!selectedLocals) return;
+
         (async () => {
             try {
                 const res = await baseUrl.get(`/v1/auth/chapters?localId=${selectedLocals}`);
-                setChapters(res?.data?.data);
+                setChapters(res?.data?.data || []);
             } catch (error: any) {
-                toast.error(error?.message as string);
+                toast.error(error?.message);
             }
         })();
     }, [selectedLocals]);
 
     const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+        setFormData((prev) => ({
+            ...prev,
+            [e.target.name]: e.target.value,
+        }));
     };
 
     const handleSubmit = async () => {
         try {
-            if (!formData?.email) toast.error("Email is required");
-            if (!formData?.phonenumber) toast.error("Phonenumber  is required");
-            if (!formData?.name) toast.error("Name is required");
-            if (!selectedChapter) toast.error("Please select chapter ");
+            let error = false;
 
-            const res = await axios.post("https://app.oxygenmastermind.com/v1/auth/register", { ...formData, chapter: selectedChapter });
-            toast.success(`🎉 User verification succeeded!`);
+            if (!formData.email) {
+                toast.error("Email is required");
+                error = true;
+            }
+
+            if (!formData.phonenumber) {
+                toast.error("Phone number is required");
+                error = true;
+            }
+
+            if (!formData.name) {
+                toast.error("Name is required");
+                error = true;
+            }
+
+            
+
+            if (!selectedNation) {
+                toast.error("Please select Nation");
+                error = true; return
+            }
+            if (!selectedRegion) {
+                toast.error("Please select Region");
+                error = true; return 
+            }
+            if (!selectedLocals) {
+                toast.error("Please select Local");
+                error = true; return 
+            }
+            if (!selectedChapter) {
+                toast.error("Please select Chapter");
+                error = true; return 
+            }
+
+            if (error) return;
+
+            await BaseUrl.post("/v1/auth/register", { ...formData, chapter: selectedChapter });
+
+            toast.success("🎉 User verification succeeded!");
             navigate("/thankyou");
         } catch (error: any) {
-            toast.error(error?.response?.data.message);
+            toast.error(error?.response?.data?.message || "Something went wrong");
         }
     };
 
@@ -96,10 +151,27 @@ export default function RegistrationPage() {
 
                 <form className="registration-form" onSubmit={(e) => e.preventDefault()}>
                     <input type="text" name="name" placeholder="Full Name" onChange={handleInput} />
-                    <input type="email" value={formData?.email} name="email" placeholder="Email Address" onChange={handleInput} />
-                    <input type="tel" name="phonenumber" placeholder="Phone Number" onChange={handleInput} />
 
-                    <select onChange={(e) => setSelectedNation(e.target.value)}>
+                    <input disabled type="email" name="email" value={formData.email} placeholder="Email Address" />
+
+                    <input type="tel" name="phonenumber" value={formData.phonenumber} placeholder="Phone Number" onChange={handleInput} />
+
+                    {/* Nation */}
+                    <select
+                        value={selectedNation}
+                        onChange={(e) => {
+                            const value = e.target.value;
+
+                            setSelectedNation(value);
+                            setSelectedRegion("");
+                            setSelectedLocals("");
+                            setSelectedChapter("");
+
+                            setRegions([]);
+                            setLocals([]);
+                            setChapters([]);
+                        }}
+                    >
                         <option value="">Select Nation</option>
                         {nations.map((obj: any) => (
                             <option key={obj._id} value={obj._id}>
@@ -108,8 +180,21 @@ export default function RegistrationPage() {
                         ))}
                     </select>
 
+                    {/* Region */}
                     {selectedNation && (
-                        <select onChange={(e) => setSelectedRegion(e.target.value)}>
+                        <select
+                            value={selectedRegion}
+                            onChange={(e) => {
+                                const value = e.target.value;
+
+                                setSelectedRegion(value);
+                                setSelectedLocals("");
+                                setSelectedChapter("");
+
+                                setLocals([]);
+                                setChapters([]);
+                            }}
+                        >
                             <option value="">Select Region</option>
                             {regions.map((obj: any) => (
                                 <option key={obj._id} value={obj._id}>
@@ -119,8 +204,19 @@ export default function RegistrationPage() {
                         </select>
                     )}
 
+                    {/* Local */}
                     {selectedRegion && (
-                        <select onChange={(e) => setSelectedLocals(e.target.value)}>
+                        <select
+                            value={selectedLocals}
+                            onChange={(e) => {
+                                const value = e.target.value;
+
+                                setSelectedLocals(value);
+                                setSelectedChapter("");
+
+                                setChapters([]);
+                            }}
+                        >
                             <option value="">Select Local</option>
                             {locals.map((obj: any) => (
                                 <option key={obj._id} value={obj._id}>
@@ -130,8 +226,9 @@ export default function RegistrationPage() {
                         </select>
                     )}
 
+                    {/* Chapter */}
                     {selectedLocals && (
-                        <select onChange={(e) => setSelectedChapter(e.target.value)}>
+                        <select value={selectedChapter} onChange={(e) => setSelectedChapter(e.target.value)}>
                             <option value="">Select Chapter</option>
                             {chapters.map((obj: any) => (
                                 <option key={obj._id} value={obj._id}>
@@ -145,10 +242,6 @@ export default function RegistrationPage() {
                         Register Now
                     </button>
                 </form>
-
-                {/* <div className="login-link">
-                    Already have an account? <a href="/login">Login</a>
-                </div> */}
             </div>
         </div>
     );
