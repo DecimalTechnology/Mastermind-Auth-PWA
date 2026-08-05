@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "../App.css";
 import toast from "react-hot-toast";
-import axios from "axios";
+import { BaseUrl } from "../api/baseUrl";
 import validator from "validator";
 import { useNavigate } from "react-router-dom";
 
@@ -18,7 +18,7 @@ export default function EnterEmailPage() {
       if (!validator.isEmail(email)) throw new Error("Invalid email format");
 
       setIsSending(true);
-    const res  =   await axios.post("https://app.oxygenmastermind.com/v1/auth/send-otp", { email });
+    const res  =   await BaseUrl.post("/v1/auth/send-otp", { email });
     if(res?.data?.success) {
         localStorage.setItem("email",email)
         navigate("/verify-otp")

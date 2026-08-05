@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
 import "../App.css";
 import toast from "react-hot-toast";
-import axios from "axios";
+import { BaseUrl } from "../api/baseUrl";
 import { useNavigate } from "react-router-dom";
 
-const baseUrl = axios.create({
-    baseURL: "https://app.oxygenmastermind.com",
-});
+const baseUrl = BaseUrl;
 
 export default function RegistrationPage() {
     const [formData, setFormData] = useState({
         name: "",
         email: "",
-        phonenumber: "",
+        phonenumber: "+971",
     });
 
     const [nations, setNations] = useState<any[]>([]);
@@ -133,7 +131,7 @@ export default function RegistrationPage() {
 
             if (error) return;
 
-            await axios.post("https://app.oxygenmastermind.com/v1/auth/register", { ...formData, chapter: selectedChapter });
+            await BaseUrl.post("/v1/auth/register", { ...formData, chapter: selectedChapter });
 
             toast.success("🎉 User verification succeeded!");
             navigate("/thankyou");
@@ -156,7 +154,7 @@ export default function RegistrationPage() {
 
                     <input disabled type="email" name="email" value={formData.email} placeholder="Email Address" />
 
-                    <input type="tel" name="phonenumber" placeholder="Phone Number" onChange={handleInput} />
+                    <input type="tel" name="phonenumber" value={formData.phonenumber} placeholder="Phone Number" onChange={handleInput} />
 
                     {/* Nation */}
                     <select
